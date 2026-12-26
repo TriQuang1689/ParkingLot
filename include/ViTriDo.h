@@ -9,11 +9,11 @@ class ViTriDo {
 private:
     std::string maViTri;
     LoaiPhuongTien loaiChoPhep;
-    PhuongTien *xeHienTai = nullptr;
+    PhuongTien* xeHienTai = nullptr;
 public:
-    ViTriDo(std::string maViTri, LoaiPhuongTien loaiChopPhep);
+    ViTriDo(std::string maViTri, LoaiPhuongTien loaiChoPhep);
 
-    const std::string& layViTri() const noexcept { return maViTri; }
+    const std::string& layMaViTri() const noexcept { return maViTri; }
     LoaiPhuongTien layLoaiChoPhep() const noexcept { return loaiChoPhep; }
     bool conTrong() const noexcept { return xeHienTai == nullptr; }
     const PhuongTien* layXeHienTai() const noexcept { return xeHienTai; }
