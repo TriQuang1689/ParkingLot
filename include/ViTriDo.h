@@ -11,7 +11,7 @@ private:
     LoaiPhuongTien loaiChoPhep;
     PhuongTien *xeHienTai = nullptr;
 public:
-    ViTriDo(std::string maViTri, LoaiPhuongTien loaiChopPhep);
+    ViTriDo(std::string maViTri, LoaiPhuongTien loaiChoPhep);
 
     const std::string& layViTri() const noexcept { return maViTri; }
     LoaiPhuongTien layLoaiChoPhep() const noexcept { return loaiChoPhep; }

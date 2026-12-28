@@ -6,27 +6,15 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
 add_executable(QuanLyBaiDoXe
-    main.cpp
-
-    src/ViTriDo.cpp
-    src/VeGuiXe.cpp
-    src/BaiDoXe_VaoRa.cpp
+    src/main.cpp
 
     src/PhuongTien.cpp
-    src/OTo.cpp
-    src/XeTai.cpp
-    src/MoTo.cpp
-    src/TinhPhiTheoGio.cpp
-    src/TinhPhiCoTranNgay.cpp
-    src/BaiDoXe_TinhPhi.cpp
-
     src/NguoiDung.cpp
-    src/NhanVienQuanLy.cpp
-    src/KhachHang.cpp
     src/DangKyVeThang.cpp
     src/BaiDoXe_VeThang.cpp
 
-    src/BaiDoXe_ThongKeCSV.cpp
+    # Stub phuc vu build/test doc lap phan TV3 (thay bang file that khi ghep TV1/TV2/TV4)
+    src/BaiDoXe_Stub.cpp
 )
 
 target_include_directories(QuanLyBaiDoXe PRIVATE

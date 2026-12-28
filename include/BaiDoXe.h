@@ -24,6 +24,10 @@ private:
     std::unique_ptr<IChienLuocTinhPhi> chienLuocTinhPhiGio;
     std::string duongDanDuLieu;
 
+    std::string taoMaVeThangMoi() const;
+    DangKyVeThang* timVeThangTheoMaHoacBienSo(const std::string& maHoacBienSo);
+    const DangKyVeThang* timVeThangTheoMaHoacBienSo(const std::string& maHoacBienSo) const;
+
 public:
     BaiDoXe(std::unique_ptr<IChienLuocTinhPhi> chienLuoc, std::string duongDanDuLieu);
     BaiDoXe(const BaiDoXe&) = delete;
@@ -57,6 +61,10 @@ public:
                                             MocThoiGian thoiDiem = layThoiGianHienTai()) const;
     [[nodiscard]] std::optional<DangKyVeThang> xemThongTinVeThang(const NguoiDung& nguoiThaoTac,
                                                                   const std::string& bienSo) const;
+    [[nodiscard]] std::vector<DangKyVeThang> layDanhSachVeSapHetHan(const NguoiDung& nguoiThaoTac,
+                                                                    MocThoiGian thoiDiem = layThoiGianHienTai(),
+                                                                    int soNgayCanhBao = 3) const;
+    [[nodiscard]] std::vector<DangKyVeThang> layTatCaVeThang(const NguoiDung& nguoiThaoTac) const;
 
     [[nodiscard]] std::vector<VeGuiXe> xemLichSuXe(const NguoiDung& nguoiThaoTac,
                                                    const std::string& bienSo) const;
