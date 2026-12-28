@@ -1,5 +1,5 @@
 @startuml ParkingLot
-title HỆ THỐNG QUẢN LÝ BÃI ĐỖ XE — C++20 OOP (BẢN CHỐT)
+title HỆ THỐNG QUẢN LÝ BÃI ĐỖ XE
 
 top to bottom direction
 hide empty members
