@@ -61,16 +61,17 @@ public:
                          int soThang);
 
     bool kiemTraVeThangConHan(const std::string& bienSo,
-                            MocThoiGian thoiDiem = layThoiGianHienTai()) const;
-                            std::optional<DangKyVeThang> xemThongTinVeThang(const NguoiDung& nguoiThaoTac,
-                            const std::string& bienSo) const;
+                              MocThoiGian thoiDiem = layThoiGianHienTai()) const;
 
-     std::vector<VeGuiXe> xemLichSuXe(const NguoiDung& nguoiThaoTac,
-                                    const std::string& bienSo) const;
+    std::optional<DangKyVeThang> xemThongTinVeThang(const NguoiDung& nguoiThaoTac,
+                                                    const std::string& bienSo) const;
 
-     TienTe thongKeDoanhThu(const NguoiDung& nguoiThaoTac,
-                            KyThongKe kyThongKe,
-                            MocThoiGian mocThamChieu = layThoiGianHienTai()) const;
+    std::vector<VeGuiXe> xemLichSuXe(const NguoiDung& nguoiThaoTac,
+                                     const std::string& bienSo) const;
+
+    TienTe thongKeDoanhThu(const NguoiDung& nguoiThaoTac,
+                           KyThongKe kyThongKe,
+                           MocThoiGian mocThamChieu = layThoiGianHienTai()) const;
 
     void luuDuLieuCSV() const;
 
