@@ -1,6 +1,5 @@
 #include "TinhPhiCoTranNgay.h"
 #include "VeGuiXe.h"
-#include <algorithm>
 #include <chrono>
 #include <stdexcept>
 
@@ -47,5 +46,5 @@ TienTe TinhPhiCoTranNgay::tinhPhi(const VeGuiXe &ve, MocThoiGian gioRa) const
         gioHieuDung += gioLe;
     }
 
-    return gioHieuDung + ve.layDonGiaGio();
+    return gioHieuDung * ve.layDonGiaGio();
 }
