@@ -1,4 +1,4 @@
-@startuml SoDoUML_BaiDoXe_ThucTe
+@startuml ParkingLot
 title HỆ THỐNG QUẢN LÝ BÃI ĐỖ XE — C++20 OOP (BẢN CHỐT)
 
 top to bottom direction
@@ -38,17 +38,17 @@ class BaiDoXe <<Manager>> {
     --
     + BaiDoXe(unique_ptr<IChienLuocTinhPhi>, string)
     + datChienLuocTinhPhiGio(unique_ptr<IChienLuocTinhPhi>) : void
-    + themViTri(string, LoaiPhuongTien) : void
-    + tiepNhanXe(NguoiDung, unique_ptr<PhuongTien>, MocThoiGian) : string
-    + traXe(NguoiDung, string, MocThoiGian) : TienTe
-    + traXeMatVe(NguoiDung, string, MocThoiGian) : TienTe
-    + huyVe(NguoiDung, string) : void
-    + dangKyVeThang(NguoiDung, KhachHang, PhuongTien, int, MocThoiGian) : string
-    + giaHanVeThang(NguoiDung, string, int) : TienTe
-    + kiemTraVeThangConHan(string, MocThoiGian) : bool
-    + xemThongTinVeThang(NguoiDung, string) : optional<DangKyVeThang>
-    + xemLichSuXe(NguoiDung, string) : vector<VeGuiXe>
-    + thongKeDoanhThu(NguoiDung, KyThongKe, MocThoiGian) : TienTe
+    + themViTri(const string&, LoaiPhuongTien) : void
+    + tiepNhanXe(const NguoiDung&, unique_ptr<PhuongTien>, MocThoiGian) : string
+    + traXe(const NguoiDung&, const string&, MocThoiGian) : TienTe
+    + traXeMatVe(const NguoiDung&, const string&, MocThoiGian) : TienTe
+    + huyVe(const NguoiDung&, const string&) : void
+    + dangKyVeThang(const NguoiDung&, KhachHang&, const PhuongTien&, int, MocThoiGian) : string
+    + giaHanVeThang(const NguoiDung&, const string&, int) : TienTe
+    + kiemTraVeThangConHan(const string&, MocThoiGian) : bool
+    + xemThongTinVeThang(const NguoiDung&, const string&) : optional<DangKyVeThang>
+    + xemLichSuXe(const NguoiDung&, const string&) : vector<VeGuiXe>
+    + thongKeDoanhThu(const NguoiDung&, KyThongKe, MocThoiGian) : TienTe
     + luuDuLieuCSV() : void
     + docDuLieuCSV() : void
 }
@@ -58,7 +58,8 @@ class ViTriDo {
     - loaiChoPhep : LoaiPhuongTien
     - xeHienTai : PhuongTien* = nullptr
     --
-    + ViTriDo(string, LoaiPhuongTien)   
+    + ViTriDo(string, LoaiPhuongTien)
+    + layMaViTri() : const string&
     + conTrong() : bool
     + ganXe(PhuongTien&) : void
     + giaiPhongXe() noexcept : void
@@ -79,6 +80,8 @@ class VeGuiXe {
     + dongVe(MocThoiGian, TienTe) : void
     + huyVe() : void
     + layTrangThai() : TrangThaiVe
+    + operator==(const VeGuiXe&) const noexcept : bool
+    + operator<<(ostream&, const VeGuiXe&) : ostream&
 }
 
 class DangKyVeThang {
@@ -103,7 +106,7 @@ abstract class PhuongTien {
     + {abstract} layLoaiXe() : LoaiPhuongTien
     + {abstract} layDonGiaGio() : TienTe
     + {abstract} layDonGiaThang() : TienTe
-    + {static} chuanHoaBienSo(string) : string
+    + {static} chuanHoaBienSo(const string&) : string
 }
 
 class OTo {
@@ -130,39 +133,39 @@ abstract class NguoiDung {
     --
     + virtual ~NguoiDung() = default
     + {abstract} coQuyenQuanLy() : bool
-    + {abstract} duocXemBienSo(string) : bool
+    + {abstract} duocXemBienSo(const string&) : bool
 }
 
 class NhanVienQuanLy {
     - caLamViec : string
     --
     + coQuyenQuanLy() : bool
-    + duocXemBienSo(string) : bool
+    + duocXemBienSo(const string&) : bool
 }
 
 class KhachHang {
     - soDienThoai : string
     - danhSachBienSo : vector<string>
     --
-    + themBienSo(string) : void
+    + themBienSo(const string&) : void
     + coQuyenQuanLy() : bool
-    + duocXemBienSo(string) : bool
+    + duocXemBienSo(const string&) : bool
 }
 
 interface IChienLuocTinhPhi <<Strategy>> {
     + virtual ~IChienLuocTinhPhi() = default
-    + {abstract} tinhPhi(VeGuiXe, MocThoiGian) : TienTe
+    + {abstract} tinhPhi(const VeGuiXe&, MocThoiGian) : TienTe
 }
 
 class TinhPhiTheoGio {
-    + tinhPhi(VeGuiXe, MocThoiGian) : TienTe
+    + tinhPhi(const VeGuiXe&, MocThoiGian) : TienTe
 }
 
 class TinhPhiCoTranNgay {
     - soGioTran : long long = 10
     --
     + TinhPhiCoTranNgay(long long = 10)
-    + tinhPhi(VeGuiXe, MocThoiGian) : TienTe
+    + tinhPhi(const VeGuiXe&, MocThoiGian) : TienTe
 }
 
 class "std::runtime_error" as RuntimeError <<Exception>>
@@ -204,9 +207,10 @@ IChienLuocTinhPhi <|.down. TinhPhiCoTranNgay
 BaiDoXe "1" *-right- "0..*" VeGuiXe : lịch sử vé
 BaiDoXe "1" *-right- "0..*" DangKyVeThang : vé tháng
 VeGuiXe -[hidden]down- DangKyVeThang
+IChienLuocTinhPhi ..> VeGuiXe : đọc thông tin vé
 
 ' Hướng DƯỚI: Tam giác BaiDoXe - ViTriDo - PhuongTien
-BaiDoXe "1" *-down- "1..*" ViTriDo : vị trí
+BaiDoXe "1" *-down- "0..*" ViTriDo : vị trí
 BaiDoXe "1" *-down- "0..*" PhuongTien : xe đang gửi
 ViTriDo "0..1" -right-> "0..1" PhuongTien : đang đỗ
 
