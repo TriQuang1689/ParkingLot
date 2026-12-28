@@ -1,5 +1,6 @@
 #include "TinhPhiCoTranNgay.h"
 #include "VeGuiXe.h"
+#include "NgoaiLe.h"
 #include <chrono>
 #include <stdexcept>
 
@@ -7,7 +8,7 @@ TinhPhiCoTranNgay::TinhPhiCoTranNgay(long long soGioTran) : soGioTran_(soGioTran
 {
     if (soGioTran_ <= 0)
     {
-        throw std::invalid_argument("soGioTran phai lon hon 0");
+        throw LoiDuLieuKhongHopLe("soGioTran phai lon hon 0");
     }
 }
 TienTe TinhPhiCoTranNgay::tinhPhi(const VeGuiXe &ve, MocThoiGian gioRa) const
@@ -20,7 +21,7 @@ TienTe TinhPhiCoTranNgay::tinhPhi(const VeGuiXe &ve, MocThoiGian gioRa) const
     MocThoiGian vao = ve.layGioVao();
     if (gioRa < vao)
     {
-        throw std::invalid_argument("Gio ra khong duoc nho hon gio vao!!");
+        throw LoiDuLieuKhongHopLe("Gio ra khong duoc nho hon gio vao!!");
     }
 
     // MocThoiGian là kiểu theo giâu nên trừ ra được số giây trực tiếp
