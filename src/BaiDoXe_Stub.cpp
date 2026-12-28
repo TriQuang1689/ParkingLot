@@ -54,14 +54,23 @@ void VeGuiXe::huyVe() {
 }
 
 const std::string& VeGuiXe::layMaVe() const noexcept { return maVe; }
+
 const std::string& VeGuiXe::layBienSo() const noexcept { return bienSo; }
+
 LoaiPhuongTien VeGuiXe::layLoaiXe() const noexcept { return loaiXe; }
+
 const std::string& VeGuiXe::layMaViTri() const noexcept { return maViTri; }
+
 MocThoiGian VeGuiXe::layGioVao() const noexcept { return gioVao; }
+
 const std::optional<MocThoiGian>& VeGuiXe::layGioRa() const noexcept { return gioRa; }
+
 TienTe VeGuiXe::layDonGiaGio() const noexcept { return donGiaGio; }
+
 TienTe VeGuiXe::layPhiGuiXe() const noexcept { return phiGuiXe; }
+
 bool VeGuiXe::coDungVeThang() const noexcept { return dungVeThang; }
+
 TrangThaiVe VeGuiXe::layTrangThai() const noexcept { return trangThai; }
 
 BaiDoXe::BaiDoXe(std::unique_ptr<IChienLuocTinhPhi> chienLuoc, std::string duongDanDuLieu)
