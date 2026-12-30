@@ -1,11 +1,12 @@
 #pragma once
 
 #include "KieuDuLieu.h"
-#include <ostream>
 #include <optional>
+#include <ostream>
 #include <string>
 
-class VeGuiXe {
+class VeGuiXe
+{
 private:
     std::string maVe;
     std::string bienSo;
@@ -16,11 +17,18 @@ private:
     TienTe donGiaGio{0};
     TienTe phiGuiXe{0};
     bool dungVeThang{false};
-    TrangThaiVe trangThai{TrangThaiVe::DANG_GUI};
+
 public:
-    VeGuiXe( const std::string& maVe, const std::string& bienSo, LoaiPhuongTien loaiXe, const std::string& maViTri, MocThoiGian gioVao, TienTe donGiaGio, bool dungVeThang = false);
+    VeGuiXe(const std::string& maVe,
+            const std::string& bienSo,
+            LoaiPhuongTien loaiXe,
+            const std::string& maViTri,
+            MocThoiGian gioVao,
+            TienTe donGiaGio,
+            bool dungVeThang = false);
+
+    TienTe tinhPhi(MocThoiGian thoiDiemRa) const noexcept;
     void dongVe(MocThoiGian thoiDiemRa, TienTe phiThanhToan);
-    void huyVe();
 
     const std::string& layMaVe() const noexcept;
     const std::string& layBienSo() const noexcept;
@@ -31,9 +39,7 @@ public:
     TienTe layDonGiaGio() const noexcept;
     TienTe layPhiGuiXe() const noexcept;
     bool coDungVeThang() const noexcept;
-    TrangThaiVe layTrangThai() const noexcept;
+    bool dangGui() const noexcept;
 
-    bool operator==(const VeGuiXe& khac) const noexcept;
-    friend std::ostream& operator<<(std::ostream& os, 
-                                    const VeGuiXe& ve);
+    friend std::ostream& operator<<(std::ostream& os, const VeGuiXe& ve);
 };

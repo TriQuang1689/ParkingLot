@@ -1,0 +1,34 @@
+﻿name: Sync Main To Member Branches
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Merge main into member branches
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for branch in tri tan nam bao; do
+            if git show-ref --verify --quiet "refs/remotes/origin/$branch"; then
+              git checkout -B "$branch" "origin/$branch"
+              if git merge --no-edit origin/main; then
+                git push origin "$branch"
+              else
+                git merge --abort
+                echo "::warning::Conflict khi dong bo main vao nhanh $branch"
+              fi
+            fi
+          done

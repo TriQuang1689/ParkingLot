@@ -1,182 +1,193 @@
 #include "BaiDoXe.h"
+#include "LuuTruCSV.h"
 #include "NgoaiLe.h"
-#include "NguoiDung.h"
-#include <algorithm>
-#include <cctype>
 #include <iomanip>
 #include <sstream>
 #include <utility>
 
-namespace {
-    bool laChuoiRong(const std::string& chuoi) {
-        return std::all_of(chuoi.begin(), chuoi.end(), [](unsigned char kyTu) {
-            return std::isspace(kyTu) != 0;
-        });
+namespace
+{
+    std::string taoMaVeMoi(const std::vector<VeGuiXe>& danhSachVe)
+    {
+        const std::size_t soThuTu = danhSachVe.size() + 1;
+        std::ostringstream oss;
+        oss << "VE" << std::setw(4) << std::setfill('0') << soThuTu;
+        return oss.str();
     }
 
-    std::string taoMaVeMoi(const std::vector<VeGuiXe>& danhSachVe) {
-        std::size_t soThuTu = danhSachVe.size() + 1;
-
-        while (true) {
-            std::ostringstream oss;
-            oss << "VE" << std::setw(4) << std::setfill('0') << soThuTu;
-            std::string ungVien = oss.str();
-
-            bool biTrung = std::any_of(danhSachVe.begin(), danhSachVe.end(),
-                                       [&ungVien](const VeGuiXe& ve) {
-                                           return ve.layMaVe() == ungVien;
-                                       });
-            if (!biTrung) {
-                return ungVien;
+    void giaiPhongViTriVaXe(std::vector<ViTriDo>& danhSachViTri,
+                            std::unordered_map<std::string, std::unique_ptr<PhuongTien>>& xeDangGui,
+                            const std::string& maViTri,
+                            const std::string& bienSo)
+    {
+        for (ViTriDo& viTri : danhSachViTri)
+        {
+            if (viTri.layMaViTri() == maViTri)
+            {
+                viTri.giaiPhongXe();
+                break;
             }
-
-            ++soThuTu;
         }
+
+        xeDangGui.erase(bienSo);
     }
 }
 
-BaiDoXe::BaiDoXe(std::unique_ptr<IChienLuocTinhPhi> chienLuoc, std::string duongDanDuLieu)
-    : chienLuocTinhPhiGio{std::move(chienLuoc)},
-      duongDanDuLieu{std::move(duongDanDuLieu)} {
-    if (chienLuocTinhPhiGio == nullptr) {
-        throw LoiDuLieuKhongHopLe("Chien luoc tinh phi khong duoc rong");
-    }
-
-    if (laChuoiRong(this->duongDanDuLieu)) {
-        throw LoiDuLieuKhongHopLe("Duong dan du lieu khong duoc rong");
-    }
-}
-
-void BaiDoXe::themViTri(const std::string& maViTri, LoaiPhuongTien loaiChoPhep) {
-    if (laChuoiRong(maViTri)) {
+void BaiDoXe::themViTri(const std::string& maViTri, LoaiPhuongTien loaiChoPhep)
+{
+    if (laChuoiRong(maViTri))
+    {
         throw LoiDuLieuKhongHopLe("Ma vi tri khong duoc rong");
     }
 
-    bool daTonTai = std::any_of(danhSachViTri.begin(), danhSachViTri.end(),
-                                [&maViTri](const ViTriDo& viTri) {
-                                    return viTri.layMaViTri() == maViTri;
-                                });
-    if (daTonTai) {
-        throw LoiDuLieuKhongHopLe("Ma vi tri da ton tai: " + maViTri);
+    for (const ViTriDo& viTri : danhSachViTri)
+    {
+        if (viTri.layMaViTri() == maViTri)
+        {
+            throw LoiDuLieuKhongHopLe("Ma vi tri da ton tai: " + maViTri);
+        }
     }
 
     danhSachViTri.emplace_back(maViTri, loaiChoPhep);
 }
 
-std::string BaiDoXe::tiepNhanXe(const NguoiDung& nguoiThaoTac,
-                                std::unique_ptr<PhuongTien> xe,
-                                MocThoiGian gioVao) {
-    if (!nguoiThaoTac.coQuyenQuanLy()) {
-        throw LoiKhongDuQuyen("Chi nhan vien quan ly moi duoc tiep nhan xe");
-    }
+const std::vector<ViTriDo>& BaiDoXe::layDanhSachViTri() const noexcept
+{
+    return danhSachViTri;
+}
 
-    if (xe == nullptr) {
+std::string BaiDoXe::tiepNhanXe(std::unique_ptr<PhuongTien> xe, MocThoiGian gioVao)
+{
+    if (xe == nullptr)
+    {
         throw LoiDuLieuKhongHopLe("Thong tin phuong tien khong hop le");
     }
 
     const std::string bienSo = PhuongTien::chuanHoaBienSo(xe->layBienSo());
-    if (laChuoiRong(bienSo)) {
+    if (laChuoiRong(bienSo))
+    {
         throw LoiDuLieuKhongHopLe("Bien so phuong tien khong hop le");
     }
 
-    if (xeDangGui.find(bienSo) != xeDangGui.end()) {
+    if (xeDangGui.find(bienSo) != xeDangGui.end())
+    {
         throw LoiDuLieuKhongHopLe("Phuong tien bien so " + bienSo + " dang gui trong bai");
     }
 
-    auto viTriIt = std::find_if(danhSachViTri.begin(), danhSachViTri.end(),
-                                [&xe](const ViTriDo& viTri) {
-                                    return viTri.conTrong() &&
-                                           viTri.layLoaiChoPhep() == xe->layLoaiXe();
-                                });
-    if (viTriIt == danhSachViTri.end()) {
+    bool dungVeThang = false;
+    const std::optional<DangKyVeThang> veThangOpt = xemThongTinVeThang(bienSo);
+    if (veThangOpt.has_value() && veThangOpt->conHieuLuc(gioVao))
+    {
+        if (veThangOpt->layLoaiXe() != xe->layLoaiXe())
+        {
+            throw LoiDuLieuKhongHopLe("Loai xe khong khop voi dang ky ve thang cua bien so " + bienSo);
+        }
+        dungVeThang = true;
+    }
+
+    ViTriDo* viTriTrong = nullptr;
+    for (ViTriDo& viTri : danhSachViTri)
+    {
+        if (viTri.conTrong() && viTri.layLoaiChoPhep() == xe->layLoaiXe())
+        {
+            viTriTrong = &viTri;
+            break;
+        }
+    }
+
+    if (viTriTrong == nullptr)
+    {
         throw LoiHetCho("Khong con vi tri trong phu hop cho loai xe nay");
     }
 
-    const bool dungVeThang = kiemTraVeThangConHan(bienSo, gioVao);
     const std::string maVe = taoMaVeMoi(danhSachVe);
-    VeGuiXe veMoi(maVe, bienSo, xe->layLoaiXe(), viTriIt->layMaViTri(), gioVao,
-                  xe->layDonGiaGio(), dungVeThang);
+    VeGuiXe veMoi{maVe, bienSo, xe->layLoaiXe(), viTriTrong->layMaViTri(),
+                  gioVao, xe->layDonGiaGio(), dungVeThang};
 
     PhuongTien& thamChieuXe = *xe;
-    viTriIt->ganXe(thamChieuXe);
+    viTriTrong->ganXe(thamChieuXe);
     xeDangGui.emplace(bienSo, std::move(xe));
     danhSachVe.push_back(std::move(veMoi));
 
-    luuDuLieuCSV();
+    LuuTruCSV::luuDuLieu(*this);
     return maVe;
 }
 
-TienTe BaiDoXe::traXe(const NguoiDung& nguoiThaoTac,
-                      const std::string& maVe,
-                      MocThoiGian gioRa) {
-    if (!nguoiThaoTac.coQuyenQuanLy()) {
-        throw LoiKhongDuQuyen("Chi nhan vien quan ly moi duoc tra xe");
+TienTe BaiDoXe::traXe(const std::string& maVe, MocThoiGian gioRa)
+{
+    VeGuiXe* veCanTra = nullptr;
+    for (VeGuiXe& ve : danhSachVe)
+    {
+        if (ve.layMaVe() == maVe)
+        {
+            veCanTra = &ve;
+            break;
+        }
     }
 
-    auto veIt = std::find_if(danhSachVe.begin(), danhSachVe.end(),
-                             [&maVe](const VeGuiXe& ve) {
-                                 return ve.layMaVe() == maVe;
-                             });
-    if (veIt == danhSachVe.end()) {
+    if (veCanTra == nullptr)
+    {
         throw LoiVeKhongHopLe("Khong tim thay ma ve: " + maVe);
     }
 
-    if (veIt->layTrangThai() != TrangThaiVe::DANG_GUI) {
-        throw LoiVeKhongHopLe("Ve " + maVe + " khong o trang thai dang gui");
+    if (!veCanTra->dangGui())
+    {
+        throw LoiVeKhongHopLe("Ve " + maVe + " da thanh toan truoc do");
     }
 
-    TienTe phiThanhToan = 0;
-    if (!veIt->coDungVeThang()) {
-        if (chienLuocTinhPhiGio == nullptr) {
-            throw LoiDuLieuKhongHopLe("Chua thiet lap chien luoc tinh phi");
-        }
-        phiThanhToan = chienLuocTinhPhiGio->tinhPhi(*veIt, gioRa);
-    }
+    const TienTe phiThanhToan = veCanTra->tinhPhi(gioRa);
+    veCanTra->dongVe(gioRa, phiThanhToan);
 
-    veIt->dongVe(gioRa, phiThanhToan);
+    giaiPhongViTriVaXe(danhSachViTri, xeDangGui, veCanTra->layMaViTri(), veCanTra->layBienSo());
 
-    auto viTriIt = std::find_if(danhSachViTri.begin(), danhSachViTri.end(),
-                                [&veIt](const ViTriDo& viTri) {
-                                    return viTri.layMaViTri() == veIt->layMaViTri();
-                                });
-    if (viTriIt != danhSachViTri.end()) {
-        viTriIt->giaiPhongXe();
-    }
-
-    xeDangGui.erase(veIt->layBienSo());
-
-    luuDuLieuCSV();
-    return veIt->layPhiGuiXe();
+    LuuTruCSV::luuDuLieu(*this);
+    return veCanTra->layPhiGuiXe();
 }
 
-void BaiDoXe::huyVe(const NguoiDung& nguoiThaoTac, const std::string& maVe) {
-    if (!nguoiThaoTac.coQuyenQuanLy()) {
-        throw LoiKhongDuQuyen("Chi nhan vien quan ly moi duoc huy ve");
+TienTe BaiDoXe::traXeMatVe(const std::string& bienSo, MocThoiGian gioRa)
+{
+    const std::string bienSoChuan = PhuongTien::chuanHoaBienSo(bienSo);
+    if (bienSoChuan.empty())
+    {
+        throw LoiDuLieuKhongHopLe("Bien so phuong tien khong duoc rong");
     }
 
-    auto veIt = std::find_if(danhSachVe.begin(), danhSachVe.end(),
-                             [&maVe](const VeGuiXe& ve) {
-                                 return ve.layMaVe() == maVe;
-                             });
-    if (veIt == danhSachVe.end()) {
-        throw LoiVeKhongHopLe("Khong tim thay ma ve: " + maVe);
+    VeGuiXe* veCanTra = nullptr;
+    for (VeGuiXe& ve : danhSachVe)
+    {
+        if (ve.layBienSo() == bienSoChuan && ve.dangGui())
+        {
+            veCanTra = &ve;
+            break;
+        }
     }
 
-    if (veIt->layTrangThai() != TrangThaiVe::DANG_GUI) {
-        throw LoiVeKhongHopLe("Chi duoc huy ve dang gui: " + maVe);
+    if (veCanTra == nullptr)
+    {
+        throw LoiVeKhongHopLe("Khong tim thay ve dang gui cho bien so: " + bienSoChuan);
     }
 
-    veIt->huyVe();
+    constexpr TienTe PHI_PHAT_MAT_VE = 50000;
+    const TienTe tongPhi = veCanTra->tinhPhi(gioRa) + PHI_PHAT_MAT_VE;
+    veCanTra->dongVe(gioRa, tongPhi);
 
-    auto viTriIt = std::find_if(danhSachViTri.begin(), danhSachViTri.end(),
-                                [&veIt](const ViTriDo& viTri) {
-                                    return viTri.layMaViTri() == veIt->layMaViTri();
-                                });
-    if (viTriIt != danhSachViTri.end()) {
-        viTriIt->giaiPhongXe();
+    giaiPhongViTriVaXe(danhSachViTri, xeDangGui, veCanTra->layMaViTri(), bienSoChuan);
+
+    LuuTruCSV::luuDuLieu(*this);
+    return veCanTra->layPhiGuiXe();
+}
+
+std::vector<ViTriDo> BaiDoXe::locViTriTheoLoai(LoaiPhuongTien loaiXe) const
+{
+    std::vector<ViTriDo> ketQua;
+
+    for (const ViTriDo& viTri : danhSachViTri)
+    {
+        if (viTri.layLoaiChoPhep() == loaiXe)
+        {
+            ketQua.push_back(viTri);
+        }
     }
 
-    xeDangGui.erase(veIt->layBienSo());
-
-    luuDuLieuCSV();
+    return ketQua;
 }

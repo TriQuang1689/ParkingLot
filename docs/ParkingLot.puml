@@ -1,236 +1,215 @@
-@startuml ParkingLot
-title HỆ THỐNG QUẢN LÝ BÃI ĐỖ XE
-
-top to bottom direction
-hide empty members
-skinparam linetype polyline
-skinparam nodesep 45
-skinparam ranksep 55
-skinparam padding 3
+@startuml ParkingLot_Class_Diagram
 skinparam classAttributeIconSize 0
+skinparam monochrome false
+skinparam packageStyle rectangle
 skinparam shadowing false
 skinparam roundcorner 6
-skinparam backgroundColor #FFFFFF
-skinparam defaultFontName Arial
-skinparam defaultFontSize 10
-skinparam ArrowColor #334155
-skinparam ArrowThickness 1.2
-skinparam ArrowFontSize 9
-skinparam class {
-    BackgroundColor #F8FAFC
-    BorderColor #475569
-    FontColor #0F172A
-    BackgroundColor<<Manager>> #EFF6FF
-    BorderColor<<Manager>> #2563EB
-    BackgroundColor<<Strategy>> #FEFCE8
-    BorderColor<<Strategy>> #CA8A04
-    BackgroundColor<<Exception>> #FFF1F2
-    BorderColor<<Exception>> #E11D48
+skinparam nodesep 45
+skinparam ranksep 50
+skinparam linetype ortho
+
+<style>
+class {
+    Padding 2
+}
+</style>
+
+title Hệ thống Quản lý Bãi đỗ xe (ParkingLot)
+
+' ==================== 1. QUAN LY & LUU TRU I/O ====================
+package "Quản lý & Lưu trữ I/O" {
+    class LuuTruCSV {
+        + {static} docDuLieu(bai : BaiDoXe&) : void
+        + {static} luuDuLieu(bai : const BaiDoXe&) : void
+    }
+
+    class BaiDoXe <<Facade>> {
+        - xeDangGui : unordered_map<string, unique_ptr<PhuongTien>>
+        - danhSachViTri : vector<ViTriDo>
+        - danhSachVe : vector<VeGuiXe>
+        - danhSachVeThang : vector<DangKyVeThang>
+        --
+        + BaiDoXe() = default
+        + themViTri(maViTri : const string&, loaiChoPhep : LoaiPhuongTien) : void
+        + layDanhSachViTri() const noexcept : const vector<ViTriDo>&
+        + tiepNhanXe(xe : unique_ptr<PhuongTien>, gioVao : MocThoiGian) : string
+        + traXe(maVe : const string&, gioRa : MocThoiGian) : TienTe
+        + traXeMatVe(bienSo : const string&, gioRa : MocThoiGian) : TienTe
+        + dangKyVeThang(bienSo : const string&, matKhau : const string&, tenKH : const string&,\n        loaiXe : LoaiPhuongTien, soThang : int, ngayBatDau : MocThoiGian) : TienTe
+        + dangNhapVeThang(bienSo : const string&, matKhau : const string&) const : DangKyVeThang
+        + giaHanVeThang(bienSo : const string&, soThang : int, thoiDiem : MocThoiGian) : TienTe
+        + xemThongTinVeThang(bienSo : const string&) const : optional<DangKyVeThang>
+        + xemLichSuXe(bienSo : const string&) const : vector<VeGuiXe>
+        + locViTriTheoLoai(loaiXe : LoaiPhuongTien) const : vector<ViTriDo>
+        + locVeTheoLoai(loaiXe : LoaiPhuongTien) const : vector<VeGuiXe>
+        + thongKeDoanhThu(ky : KyThongKe, moc : MocThoiGian) const : TienTe
+    }
 }
 
-class BaiDoXe <<Manager>> {
-    - danhSachViTri : vector<ViTriDo>
-    - xeDangGui : unordered_map<string, unique_ptr<PhuongTien>>
-    - danhSachVe : vector<VeGuiXe>
-    - danhSachVeThang : vector<DangKyVeThang>
-    - chienLuocTinhPhiGio : unique_ptr<IChienLuocTinhPhi>
-    - duongDanDuLieu : string
-    --
-    + BaiDoXe(unique_ptr<IChienLuocTinhPhi>, string)
-    + datChienLuocTinhPhiGio(unique_ptr<IChienLuocTinhPhi>) : void
-    + themViTri(const string&, LoaiPhuongTien) : void
-    + tiepNhanXe(const NguoiDung&, unique_ptr<PhuongTien>, MocThoiGian) : string
-    + traXe(const NguoiDung&, const string&, MocThoiGian) : TienTe
-    + traXeMatVe(const NguoiDung&, const string&, MocThoiGian) : TienTe
-    + huyVe(const NguoiDung&, const string&) : void
-    + dangKyVeThang(const NguoiDung&, KhachHang&, const PhuongTien&, int, MocThoiGian) : string
-    + giaHanVeThang(const NguoiDung&, const string&, int) : TienTe
-    + kiemTraVeThangConHan(const string&, MocThoiGian) : bool
-    + xemThongTinVeThang(const NguoiDung&, const string&) : optional<DangKyVeThang>
-    + xemLichSuXe(const NguoiDung&, const string&) : vector<VeGuiXe>
-    + thongKeDoanhThu(const NguoiDung&, KyThongKe, MocThoiGian) : TienTe
-    + luuDuLieuCSV() : void
-    + docDuLieuCSV() : void
+' ==================== 2. NGHIEP VU & PHUONG TIEN ====================
+package "Nghiệp vụ & Phương tiện" {
+    abstract class PhuongTien {
+        - bienSo : string
+        --
+        + PhuongTien(bienSo : const string&)
+        + virtual ~PhuongTien() = default
+        + layBienSo() const noexcept : const string&
+        + {abstract} layLoaiXe() const : LoaiPhuongTien
+        + {abstract} layDonGiaGio() const : TienTe
+        + {abstract} layDonGiaThang() const : TienTe
+        + {abstract} layKyTuKhuVuc() const : char
+        + {static} chuanHoaBienSo(bienSo : const string&) : string
+        + {static} taoPhuongTien(loai : LoaiPhuongTien,\n        bienSo : const string&) : unique_ptr<PhuongTien>
+    }
+
+    together {
+        class OTo {
+            + OTo(bienSo : const string&)
+            + layLoaiXe() const : LoaiPhuongTien
+            + layDonGiaGio() const : TienTe
+            + layDonGiaThang() const : TienTe
+            + layKyTuKhuVuc() const : char
+        }
+
+        class XeTai {
+            + XeTai(bienSo : const string&)
+            + layLoaiXe() const : LoaiPhuongTien
+            + layDonGiaGio() const : TienTe
+            + layDonGiaThang() const : TienTe
+            + layKyTuKhuVuc() const : char
+        }
+
+        class MoTo {
+            + MoTo(bienSo : const string&)
+            + layLoaiXe() const : LoaiPhuongTien
+            + layDonGiaGio() const : TienTe
+            + layDonGiaThang() const : TienTe
+            + layKyTuKhuVuc() const : char
+        }
+    }
+
+    class ViTriDo {
+        - maViTri : string
+        - loaiChoPhep : LoaiPhuongTien
+        - xeHienTai : PhuongTien* = nullptr
+        --
+        + ViTriDo(maViTri : string, loaiChoPhep : LoaiPhuongTien)
+        + layMaViTri() const noexcept : const string&
+        + layLoaiChoPhep() const noexcept : LoaiPhuongTien
+        + conTrong() const noexcept : bool
+        + layXeHienTai() const noexcept : const PhuongTien*
+        + ganXe(xe : PhuongTien&) : void
+        + giaiPhongXe() noexcept : void
+    }
+
+    class VeGuiXe {
+        - maVe : string
+        - bienSo : string
+        - loaiXe : LoaiPhuongTien
+        - maViTri : string
+        - gioVao : MocThoiGian
+        - gioRa : optional<MocThoiGian>
+        - donGiaGio : TienTe
+        - phiGuiXe : TienTe = 0
+        - dungVeThang : bool = false
+        --
+        + VeGuiXe(maVe : const string&, bienSo : const string&, loaiXe : LoaiPhuongTien,\n        maViTri : const string&, gioVao : MocThoiGian, donGiaGio : TienTe, dungVeThang : bool = false)
+        + tinhPhi(thoiDiemRa : MocThoiGian) const noexcept : TienTe
+        + dongVe(thoiDiemRa : MocThoiGian, phiThanhToan : TienTe) : void
+        + layMaVe() const noexcept : const string&
+        + layBienSo() const noexcept : const string&
+        + layLoaiXe() const noexcept : LoaiPhuongTien
+        + layMaViTri() const noexcept : const string&
+        + layGioVao() const noexcept : MocThoiGian
+        + layGioRa() const noexcept : const optional<MocThoiGian>&
+        + layDonGiaGio() const noexcept : TienTe
+        + layPhiGuiXe() const noexcept : TienTe
+        + coDungVeThang() const noexcept : bool
+        + dangGui() const noexcept : bool
+        + {field} friend operator<<(os : ostream&, ve : const VeGuiXe&) : ostream&
+    }
+
+    class DangKyVeThang {
+        - bienSo : string
+        - matKhau : string
+        - tenKhachHang : string
+        - loaiXe : LoaiPhuongTien
+        - ngayBatDau : MocThoiGian
+        - soThang : int
+        - phiThang : TienTe
+        --
+        + DangKyVeThang(bienSo : string, matKhau : string, tenKH : string,\n        loaiXe : LoaiPhuongTien, ngayBatDau : MocThoiGian, soThang : int)
+        + xacThucDangNhap(bienSo : const string&, matKhau : const string&) const : bool
+        + conHieuLuc(thoiDiem : MocThoiGian) const noexcept : bool
+        + giaHan(soThang : int, thoiDiem : MocThoiGian) : TienTe
+        + layBienSo() const noexcept : const string&
+        + layTenKhachHang() const noexcept : const string&
+        + layLoaiXe() const noexcept : LoaiPhuongTien
+        + layNgayBatDau() const noexcept : MocThoiGian
+        + laySoThang() const noexcept : int
+        + layNgayHetHan() const noexcept : MocThoiGian
+        + layPhiThang() const noexcept : TienTe
+    }
+
+    together {
+        enum LoaiPhuongTien {
+            O_TO
+            XE_TAI
+            MO_TO
+        }
+
+        enum KyThongKe {
+            THEO_NGAY
+            THEO_THANG
+            THEO_NAM
+        }
+    }
 }
 
-class ViTriDo {
-    - maViTri : string
-    - loaiChoPhep : LoaiPhuongTien
-    - xeHienTai : PhuongTien* = nullptr
-    --
-    + ViTriDo(string, LoaiPhuongTien)
-    + layMaViTri() : const string&
-    + conTrong() : bool
-    + ganXe(PhuongTien&) : void
-    + giaiPhongXe() noexcept : void
+' ==================== 3. NGOAI LE ====================
+package "Ngoại lệ" {
+    class "std::runtime_error" as RuntimeError <<std>>
+
+    class LoiHetCho {
+        + LoiHetCho(thongBao : const string&)
+    }
+
+    class LoiVeKhongHopLe {
+        + LoiVeKhongHopLe(thongBao : const string&)
+    }
+
+    class LoiDuLieuKhongHopLe {
+        + LoiDuLieuKhongHopLe(thongBao : const string&)
+    }
+
+    LoiHetCho -[hidden]down- LoiVeKhongHopLe
+    LoiVeKhongHopLe -[hidden]down- LoiDuLieuKhongHopLe
 }
 
-class VeGuiXe {
-    - maVe : string
-    - bienSo : string
-    - loaiXe : LoaiPhuongTien
-    - maViTri : string
-    - gioVao : MocThoiGian
-    - gioRa : optional<MocThoiGian>
-    - donGiaGio : TienTe
-    - phiGuiXe : TienTe = 0
-    - dungVeThang : bool = false
-    - trangThai : TrangThaiVe = DANG_GUI
-    --
-    + dongVe(MocThoiGian, TienTe) : void
-    + huyVe() : void
-    + layTrangThai() : TrangThaiVe
-    + operator==(const VeGuiXe&) const noexcept : bool
-    + operator<<(ostream&, const VeGuiXe&) : ostream&
-}
+' ================ RELATIONSHIPS ================
 
-class DangKyVeThang {
-    - maDangKy : string
-    - bienSo : string
-    - maKhachHang : string
-    - loaiXe : LoaiPhuongTien
-    - ngayBatDau : MocThoiGian
-    - ngayHetHan : MocThoiGian
-    - phiThang : TienTe
-    --
-    + conHieuLuc(MocThoiGian) : bool
-    + sapHetHan(MocThoiGian, int = 3) : bool
-    + giaHan(int, TienTe) : void
-}
+' Inheritance
+PhuongTien <|-- OTo
+PhuongTien <|-- XeTai
+PhuongTien <|-- MoTo
 
-abstract class PhuongTien {
-    - bienSo : string
-    - tenChuXe : string
-    --
-    + virtual ~PhuongTien() = default
-    + {abstract} layLoaiXe() : LoaiPhuongTien
-    + {abstract} layDonGiaGio() : TienTe
-    + {abstract} layDonGiaThang() : TienTe
-    + {static} chuanHoaBienSo(const string&) : string
-}
+RuntimeError <|-- LoiHetCho
+RuntimeError <|-- LoiVeKhongHopLe
+RuntimeError <|-- LoiDuLieuKhongHopLe
 
-class OTo {
-    + layLoaiXe() : LoaiPhuongTien
-    + layDonGiaGio() : TienTe
-    + layDonGiaThang() : TienTe
-}
+' Composition
+BaiDoXe "1" *-- "0..*" PhuongTien : quản lý >
+BaiDoXe "1" *-- "0..*" ViTriDo : sở hữu >
+BaiDoXe "1" *-- "0..*" VeGuiXe : lưu trữ >
+BaiDoXe "1" *-- "0..*" DangKyVeThang : lưu trữ >
 
-class XeTai {
-    + layLoaiXe() : LoaiPhuongTien
-    + layDonGiaGio() : TienTe
-    + layDonGiaThang() : TienTe
-}
+' Association
+ViTriDo "0..1" -left-> "0..1" PhuongTien : đang đỗ >
 
-class MoTo {
-    + layLoaiXe() : LoaiPhuongTien
-    + layDonGiaGio() : TienTe
-    + layDonGiaThang() : TienTe
-}
-
-abstract class NguoiDung {
-    - maNguoiDung : string
-    - hoTen : string
-    --
-    + virtual ~NguoiDung() = default
-    + {abstract} coQuyenQuanLy() : bool
-    + {abstract} duocXemBienSo(const string&) : bool
-}
-
-class NhanVienQuanLy {
-    - caLamViec : string
-    --
-    + coQuyenQuanLy() : bool
-    + duocXemBienSo(const string&) : bool
-}
-
-class KhachHang {
-    - soDienThoai : string
-    - danhSachBienSo : vector<string>
-    --
-    + themBienSo(const string&) : void
-    + coQuyenQuanLy() : bool
-    + duocXemBienSo(const string&) : bool
-}
-
-interface IChienLuocTinhPhi <<Strategy>> {
-    + virtual ~IChienLuocTinhPhi() = default
-    + {abstract} tinhPhi(const VeGuiXe&, MocThoiGian) : TienTe
-}
-
-class TinhPhiTheoGio {
-    + tinhPhi(const VeGuiXe&, MocThoiGian) : TienTe
-}
-
-class TinhPhiCoTranNgay {
-    - soGioTran : long long = 10
-    --
-    + TinhPhiCoTranNgay(long long = 10)
-    + tinhPhi(const VeGuiXe&, MocThoiGian) : TienTe
-}
-
-class "std::runtime_error" as RuntimeError <<Exception>>
-class LoiHetCho <<Exception>>
-class LoiVeKhongHopLe <<Exception>>
-class LoiKhongDuQuyen <<Exception>>
-class LoiDuLieuKhongHopLe <<Exception>>
-
-enum LoaiPhuongTien {
-    O_TO
-    XE_TAI
-    MO_TO
-}
-
-enum TrangThaiVe {
-    DANG_GUI
-    DA_THANH_TOAN
-    DA_HUY
-}
-
-enum KyThongKe {
-    THEO_NGAY
-    THEO_THANG
-    THEO_NAM
-}
-
-' ===== PHÂN BỔ 4 HƯỚNG TỪ BAIDOXE (TRÁNH CHỒNG MŨI TÊN) =====
-' Hướng TRÊN: Phân quyền người dùng
-BaiDoXe .up.> NguoiDung : phân quyền
-NguoiDung <|-up- NhanVienQuanLy
-NguoiDung <|-up- KhachHang
-
-' Hướng TRÁI: Chiến lược tính phí lượt
-BaiDoXe "1" *-left- "1" IChienLuocTinhPhi : tính phí lượt
-IChienLuocTinhPhi <|.down. TinhPhiTheoGio
-IChienLuocTinhPhi <|.down. TinhPhiCoTranNgay
-
-' Hướng PHẢI: Vé lượt & Vé tháng
-BaiDoXe "1" *-right- "0..*" VeGuiXe : lịch sử vé
-BaiDoXe "1" *-right- "0..*" DangKyVeThang : vé tháng
-VeGuiXe -[hidden]down- DangKyVeThang
-IChienLuocTinhPhi ..> VeGuiXe : đọc thông tin vé
-
-' Hướng DƯỚI: Tam giác BaiDoXe - ViTriDo - PhuongTien
-BaiDoXe "1" *-down- "0..*" ViTriDo : vị trí
-BaiDoXe "1" *-down- "0..*" PhuongTien : xe đang gửi
-ViTriDo "0..1" -right-> "0..1" PhuongTien : đang đỗ
-
-PhuongTien <|-down- OTo
-PhuongTien <|-down- XeTai
-PhuongTien <|-down- MoTo
-
-' Nhánh ngoại lệ & Enum nằm gọn bên dưới
-RuntimeError <|-down- LoiHetCho
-RuntimeError <|-down- LoiVeKhongHopLe
-RuntimeError <|-down- LoiKhongDuQuyen
-RuntimeError <|-down- LoiDuLieuKhongHopLe
-
-TinhPhiTheoGio -[hidden]down- RuntimeError
-DangKyVeThang -[hidden]down- LoaiPhuongTien
-LoaiPhuongTien -[hidden]down- TrangThaiVe
-TrangThaiVe -[hidden]down- KyThongKe
-
-legend bottom
-    Tự động lưu CSV sau mỗi giao dịch | Doanh thu = vé lượt + vé tháng | TienTe = long long | MocThoiGian = sys_seconds
-endlegend
+' Dependencies
+BaiDoXe .up.> LuuTruCSV : <<delegates CSV I/O>>
+BaiDoXe .right.> RuntimeError : <<throws>>
+VeGuiXe -[hidden]down- LoaiPhuongTien
+DangKyVeThang -[hidden]down- KyThongKe
 
 @enduml
