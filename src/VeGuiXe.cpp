@@ -1,17 +1,13 @@
 #include "VeGuiXe.h"
 #include "NgoaiLe.h"
 #include <algorithm>
-#include <cctype>
 
-namespace {
-    bool laChuoiRong(const std::string& chuoi) {
-        return std::all_of(chuoi.begin(), chuoi.end(), [](unsigned char kyTu) {
-            return std::isspace(kyTu) != 0;
-        });
-    }
-
-    const char* tenLoaiPhuongTien(LoaiPhuongTien loai) noexcept {
-        switch (loai) {
+namespace
+{
+    const char* tenLoaiPhuongTien(LoaiPhuongTien loai) noexcept
+    {
+        switch (loai)
+        {
             case LoaiPhuongTien::O_TO:
                 return "OTo";
             case LoaiPhuongTien::XE_TAI:
@@ -20,18 +16,6 @@ namespace {
                 return "MoTo";
         }
         return "KhongXacDinh";
-    }
-
-    const char* tenTrangThaiVe(TrangThaiVe trangThai) noexcept {
-        switch (trangThai) {
-            case TrangThaiVe::DANG_GUI:
-                return "DANG_GUI";
-            case TrangThaiVe::DA_THANH_TOAN:
-                return "DA_THANH_TOAN";
-            case TrangThaiVe::DA_HUY:
-                return "DA_HUY";
-        }
-        return "KHONG_XAC_DINH";
     }
 }
 
@@ -50,71 +34,146 @@ VeGuiXe::VeGuiXe(const std::string& maVe,
       gioRa{std::nullopt},
       donGiaGio{donGiaGio},
       phiGuiXe{0},
-      dungVeThang{dungVeThang},
-      trangThai{TrangThaiVe::DANG_GUI} {
-    if (laChuoiRong(this->maVe)) {
+      dungVeThang{dungVeThang}
+{
+    if (laChuoiRong(this->maVe))
+    {
         throw LoiDuLieuKhongHopLe("Ma ve khong duoc rong");
     }
 
-    if (laChuoiRong(this->bienSo)) {
+    if (laChuoiRong(this->bienSo))
+    {
         throw LoiDuLieuKhongHopLe("Bien so khong duoc rong");
     }
 
-    if (laChuoiRong(this->maViTri)) {
+    if (laChuoiRong(this->maViTri))
+    {
         throw LoiDuLieuKhongHopLe("Ma vi tri khong duoc rong");
     }
 
-    if (this->donGiaGio < 0) {
+    if (this->donGiaGio < 0)
+    {
         throw LoiDuLieuKhongHopLe("Don gia gio khong duoc am");
     }
 }
 
-void VeGuiXe::dongVe(MocThoiGian thoiDiemRa, TienTe phiThanhToan) {
-    if (trangThai != TrangThaiVe::DANG_GUI) {
-        throw LoiVeKhongHopLe("Ve " + maVe + " khong o trang thai dang gui");
+TienTe VeGuiXe::tinhPhi(MocThoiGian thoiDiemRa) const noexcept
+{
+    constexpr long long GIAY_MOT_GIO = 3600;
+    const long long tongGiay = (thoiDiemRa - gioVao).count();
+
+    if (tongGiay <= 0)
+    {
+        return donGiaGio;
     }
 
-    if (phiThanhToan < 0) {
+    if (!dungVeThang)
+    {
+        const long long soGio = (tongGiay + GIAY_MOT_GIO - 1) / GIAY_MOT_GIO;
+        return soGio * donGiaGio;
+    }
+
+    constexpr long long SO_GIO_TRAN_NGAY = 10;
+    constexpr long long GIAY_MOT_NGAY = 86400;
+    const long long soNgayNguyen = tongGiay / GIAY_MOT_NGAY;
+    const long long duGiay = tongGiay % GIAY_MOT_NGAY;
+    long long gioHieuDung = soNgayNguyen * SO_GIO_TRAN_NGAY;
+
+    if (duGiay > 0)
+    {
+        const long long gioLe = (duGiay + GIAY_MOT_GIO - 1) / GIAY_MOT_GIO;
+        gioHieuDung += std::min(SO_GIO_TRAN_NGAY, gioLe);
+    }
+
+    return gioHieuDung * donGiaGio;
+}
+
+void VeGuiXe::dongVe(MocThoiGian thoiDiemRa, TienTe phiThanhToan)
+{
+    if (!dangGui())
+    {
+        throw LoiVeKhongHopLe("Ve " + maVe + " da thanh toan truoc do");
+    }
+
+    if (phiThanhToan < 0)
+    {
         throw LoiDuLieuKhongHopLe("Phi thanh toan khong duoc am");
     }
 
     gioRa = thoiDiemRa;
-    phiGuiXe = dungVeThang ? 0 : phiThanhToan;
-    trangThai = TrangThaiVe::DA_THANH_TOAN;
+    phiGuiXe = phiThanhToan;
 }
 
-void VeGuiXe::huyVe() {
-    if (trangThai != TrangThaiVe::DANG_GUI) {
-        throw LoiVeKhongHopLe("Chi duoc huy ve o trang thai dang gui");
+const std::string& VeGuiXe::layMaVe() const noexcept
+{
+    return maVe;
+}
+
+const std::string& VeGuiXe::layBienSo() const noexcept
+{
+    return bienSo;
+}
+
+LoaiPhuongTien VeGuiXe::layLoaiXe() const noexcept
+{
+    return loaiXe;
+}
+
+const std::string& VeGuiXe::layMaViTri() const noexcept
+{
+    return maViTri;
+}
+
+MocThoiGian VeGuiXe::layGioVao() const noexcept
+{
+    return gioVao;
+}
+
+const std::optional<MocThoiGian>& VeGuiXe::layGioRa() const noexcept
+{
+    return gioRa;
+}
+
+TienTe VeGuiXe::layDonGiaGio() const noexcept
+{
+    return donGiaGio;
+}
+
+TienTe VeGuiXe::layPhiGuiXe() const noexcept
+{
+    return phiGuiXe;
+}
+
+bool VeGuiXe::coDungVeThang() const noexcept
+{
+    return dungVeThang;
+}
+
+bool VeGuiXe::dangGui() const noexcept
+{
+    return !gioRa.has_value();
+}
+
+std::ostream& operator<<(std::ostream& os, const VeGuiXe& ve)
+{
+    std::string chuoiTrangThai = "DA_THANH_TOAN";
+    if (ve.dangGui())
+    {
+        chuoiTrangThai = "DANG_GUI";
     }
 
-    gioRa = std::nullopt;
-    phiGuiXe = 0;
-    trangThai = TrangThaiVe::DA_HUY;
-}
+    std::string chuoiVeThang = "Khong";
+    if (ve.dungVeThang)
+    {
+        chuoiVeThang = "Co";
+    }
 
-const std::string& VeGuiXe::layMaVe() const noexcept { return maVe; }
-const std::string& VeGuiXe::layBienSo() const noexcept { return bienSo; }
-LoaiPhuongTien VeGuiXe::layLoaiXe() const noexcept { return loaiXe; }
-const std::string& VeGuiXe::layMaViTri() const noexcept { return maViTri; }
-MocThoiGian VeGuiXe::layGioVao() const noexcept { return gioVao; }
-const std::optional<MocThoiGian>& VeGuiXe::layGioRa() const noexcept { return gioRa; }
-TienTe VeGuiXe::layDonGiaGio() const noexcept { return donGiaGio; }
-TienTe VeGuiXe::layPhiGuiXe() const noexcept { return phiGuiXe; }
-bool VeGuiXe::coDungVeThang() const noexcept { return dungVeThang; }
-TrangThaiVe VeGuiXe::layTrangThai() const noexcept { return trangThai; }
-
-bool VeGuiXe::operator==(const VeGuiXe& khac) const noexcept {
-    return maVe == khac.maVe;
-}
-
-std::ostream& operator<<(std::ostream& os, const VeGuiXe& ve) {
     os << "Ve[" << ve.maVe << "]"
        << " | BienSo: " << ve.bienSo
        << " | Loai: " << tenLoaiPhuongTien(ve.loaiXe)
        << " | ViTri: " << ve.maViTri
-       << " | TrangThai: " << tenTrangThaiVe(ve.trangThai)
-       << " | VeThang: " << (ve.dungVeThang ? "Co" : "Khong")
+       << " | TrangThai: " << chuoiTrangThai
+       << " | VeThang: " << chuoiVeThang
        << " | Phi: " << ve.phiGuiXe << " VND";
     return os;
 }
