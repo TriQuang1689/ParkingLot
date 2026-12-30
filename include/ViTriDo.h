@@ -1,22 +1,24 @@
-#pragma once 
+#pragma once
 
-#include <string>
 #include "KieuDuLieu.h"
+#include <string>
 
 class PhuongTien;
 
-class ViTriDo {
+class ViTriDo
+{
 private:
     std::string maViTri;
     LoaiPhuongTien loaiChoPhep;
-    PhuongTien *xeHienTai = nullptr;
-public:
-    ViTriDo(std::string maViTri, LoaiPhuongTien loaiChopPhep);
+    PhuongTien* xeHienTai{nullptr};
 
-    const std::string& layViTri() const noexcept { return maViTri; }
-    LoaiPhuongTien layLoaiChoPhep() const noexcept { return loaiChoPhep; }
-    bool conTrong() const noexcept { return xeHienTai == nullptr; }
-    const PhuongTien* layXeHienTai() const noexcept { return xeHienTai; }
+public:
+    ViTriDo(std::string maViTri, LoaiPhuongTien loaiChoPhep);
+
+    const std::string& layMaViTri() const noexcept;
+    LoaiPhuongTien layLoaiChoPhep() const noexcept;
+    bool conTrong() const noexcept;
+    const PhuongTien* layXeHienTai() const noexcept;
 
     void ganXe(PhuongTien& xe);
     void giaiPhongXe() noexcept;

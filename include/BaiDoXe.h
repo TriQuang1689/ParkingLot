@@ -1,7 +1,6 @@
 #pragma once
 
 #include "DangKyVeThang.h"
-#include "IChienLuocTinhPhi.h"
 #include "KieuDuLieu.h"
 #include "PhuongTien.h"
 #include "VeGuiXe.h"
@@ -12,57 +11,52 @@
 #include <unordered_map>
 #include <vector>
 
-class KhachHang;
-class NguoiDung;
+class LuuTruCSV;
 
-class BaiDoXe {
+class BaiDoXe
+{
+    friend class LuuTruCSV;
+
 private:
-    std::vector<ViTriDo> danhSachViTri;
     std::unordered_map<std::string, std::unique_ptr<PhuongTien>> xeDangGui;
+    std::vector<ViTriDo> danhSachViTri;
     std::vector<VeGuiXe> danhSachVe;
     std::vector<DangKyVeThang> danhSachVeThang;
-    std::unique_ptr<IChienLuocTinhPhi> chienLuocTinhPhiGio;
-    std::string duongDanDuLieu;
 
 public:
-    BaiDoXe(std::unique_ptr<IChienLuocTinhPhi> chienLuoc, std::string duongDanDuLieu);
+    BaiDoXe() = default;
     BaiDoXe(const BaiDoXe&) = delete;
     BaiDoXe& operator=(const BaiDoXe&) = delete;
     BaiDoXe(BaiDoXe&&) noexcept = default;
     BaiDoXe& operator=(BaiDoXe&&) noexcept = default;
     ~BaiDoXe() = default;
 
-    void datChienLuocTinhPhiGio(std::unique_ptr<IChienLuocTinhPhi> chienLuocMoi);
     void themViTri(const std::string& maViTri, LoaiPhuongTien loaiChoPhep);
-    std::string tiepNhanXe(const NguoiDung& nguoiThaoTac,
-                           std::unique_ptr<PhuongTien> xe,
+    const std::vector<ViTriDo>& layDanhSachViTri() const noexcept;
+
+    std::string tiepNhanXe(std::unique_ptr<PhuongTien> xe,
                            MocThoiGian gioVao = layThoiGianHienTai());
-    TienTe traXe(const NguoiDung& nguoiThaoTac,
-                 const std::string& maVe,
+    TienTe traXe(const std::string& maVe,
                  MocThoiGian gioRa = layThoiGianHienTai());
-    TienTe traXeMatVe(const NguoiDung& nguoiThaoTac,
-                      const std::string& bienSo,
+    TienTe traXeMatVe(const std::string& bienSo,
                       MocThoiGian gioRa = layThoiGianHienTai());
-    void huyVe(const NguoiDung& nguoiThaoTac, const std::string& maVe);
 
-    std::string dangKyVeThang(const NguoiDung& nguoiThaoTac,
-                              KhachHang& khachHang,
-                              const PhuongTien& xe,
-                              int soThang,
-                              MocThoiGian ngayBatDau = layThoiGianHienTai());
-    TienTe giaHanVeThang(const NguoiDung& nguoiThaoTac,
-                         const std::string& maDangKy,
-                         int soThang);
-    [[nodiscard]] bool kiemTraVeThangConHan(const std::string& bienSo,
-                                            MocThoiGian thoiDiem = layThoiGianHienTai()) const;
-    [[nodiscard]] std::optional<DangKyVeThang> xemThongTinVeThang(const NguoiDung& nguoiThaoTac,
-                                                                  const std::string& bienSo) const;
+    TienTe dangKyVeThang(const std::string& bienSo,
+                         const std::string& matKhau,
+                         const std::string& tenKhachHang,
+                         LoaiPhuongTien loaiXe,
+                         int soThang,
+                         MocThoiGian ngayBatDau = layThoiGianHienTai());
+    DangKyVeThang dangNhapVeThang(const std::string& bienSo,
+                                  const std::string& matKhau) const;
+    TienTe giaHanVeThang(const std::string& bienSo,
+                         int soThang,
+                         MocThoiGian thoiDiemGiaHan = layThoiGianHienTai());
+    std::optional<DangKyVeThang> xemThongTinVeThang(const std::string& bienSo) const;
 
-    [[nodiscard]] std::vector<VeGuiXe> xemLichSuXe(const NguoiDung& nguoiThaoTac,
-                                                   const std::string& bienSo) const;
-    [[nodiscard]] TienTe thongKeDoanhThu(const NguoiDung& nguoiThaoTac,
-                                         KyThongKe kyThongKe,
-                                         MocThoiGian mocThamChieu = layThoiGianHienTai()) const;
-    void luuDuLieuCSV() const;
-    void docDuLieuCSV();
+    std::vector<VeGuiXe> xemLichSuXe(const std::string& bienSo) const;
+    std::vector<ViTriDo> locViTriTheoLoai(LoaiPhuongTien loaiXe) const;
+    std::vector<VeGuiXe> locVeTheoLoai(LoaiPhuongTien loaiXe) const;
+    TienTe thongKeDoanhThu(KyThongKe kyThongKe,
+                           MocThoiGian mocThamChieu = layThoiGianHienTai()) const;
 };

@@ -2,9 +2,11 @@
 
 #include "KieuDuLieu.h"
 #include <optional>
+#include <ostream>
 #include <string>
 
-class VeGuiXe {
+class VeGuiXe
+{
 private:
     std::string maVe;
     std::string bienSo;
@@ -15,7 +17,6 @@ private:
     TienTe donGiaGio{0};
     TienTe phiGuiXe{0};
     bool dungVeThang{false};
-    TrangThaiVe trangThai{TrangThaiVe::DANG_GUI};
 
 public:
     VeGuiXe(const std::string& maVe,
@@ -26,17 +27,19 @@ public:
             TienTe donGiaGio,
             bool dungVeThang = false);
 
+    TienTe tinhPhi(MocThoiGian thoiDiemRa) const noexcept;
     void dongVe(MocThoiGian thoiDiemRa, TienTe phiThanhToan);
-    void huyVe();
 
-    [[nodiscard]] const std::string& layMaVe() const noexcept;
-    [[nodiscard]] const std::string& layBienSo() const noexcept;
-    [[nodiscard]] LoaiPhuongTien layLoaiXe() const noexcept;
-    [[nodiscard]] const std::string& layMaViTri() const noexcept;
-    [[nodiscard]] MocThoiGian layGioVao() const noexcept;
-    [[nodiscard]] const std::optional<MocThoiGian>& layGioRa() const noexcept;
-    [[nodiscard]] TienTe layDonGiaGio() const noexcept;
-    [[nodiscard]] TienTe layPhiGuiXe() const noexcept;
-    [[nodiscard]] bool coDungVeThang() const noexcept;
-    [[nodiscard]] TrangThaiVe layTrangThai() const noexcept;
+    const std::string& layMaVe() const noexcept;
+    const std::string& layBienSo() const noexcept;
+    LoaiPhuongTien layLoaiXe() const noexcept;
+    const std::string& layMaViTri() const noexcept;
+    MocThoiGian layGioVao() const noexcept;
+    const std::optional<MocThoiGian>& layGioRa() const noexcept;
+    TienTe layDonGiaGio() const noexcept;
+    TienTe layPhiGuiXe() const noexcept;
+    bool coDungVeThang() const noexcept;
+    bool dangGui() const noexcept;
+
+    friend std::ostream& operator<<(std::ostream& os, const VeGuiXe& ve);
 };
